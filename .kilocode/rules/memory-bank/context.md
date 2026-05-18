@@ -1,87 +1,99 @@
-# Active Context: Next.js Starter Template
+# Active Context: Naira AI Forex Platform
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**Status**: ✅ Fully implemented — lint + typecheck pass, production build succeeds.
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+The platform is a complete forex trading application built on Next.js 16 with an AI trading bot engine, Naira currency support, and live rate simulation.
 
 ## Recently Completed
 
-- [x] Base Next.js 16 setup with App Router
-- [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration
-- [x] ESLint configuration
-- [x] Memory bank documentation
-- [x] Recipe system for common features
+- [x] Next.js 16 + TypeScript + Tailwind CSS 4 setup
+- [x] Database schema with Drizzle ORM + remote SQLite
+- [x] 10 Naira forex trading pairs (NGN/USD, NGN/EUR, NGN/GBP, NGN/JPY, NGN/GNF, NGN/XOF, NGN_ZAR, USD/NGN, EUR/NGN, GBP/NGN)
+- [x] Account/balance model (NGN)
+- [x] Trades model (open/closed profit/closed loss)
+- [x] AI trading bot engine with loss-cutting and profit-trailing
+- [x] AI bot signal detection via trend momentum on live simulated rates
+- [x] API routes: `/api/pairs`, `/api/balance`, `/api/trade`, `/api/trades`, `/api/prices`, `/api/seed`, `/api/bot/start`, `/api/bot/stop`, `/api/bot/status`, `/api/bot/toggle`
+- [x] Full dark-themed UI dashboard with live pairs table, manual trade panel, bot control, trade history, and bot activity log
+- [x] `drizzle.config.ts` + generated migration `0000_outstanding_ultimates.sql`
+- [x] Production build passes (`npx next build`)
+- [x] `DB_URL`/`DB_TOKEN` env vars required for runtime (see `src/db/index.ts` lazy init)
 
-## Current Structure
+## File Structure
 
-| File/Directory | Purpose | Status |
-|----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles | ✅ Ready |
-| `.kilocode/` | AI context & recipes | ✅ Ready |
-
-## Current Focus
-
-The template is ready. Next steps depend on user requirements:
-
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
-
-## Quick Start Guide
-
-### To add a new page:
-
-Create a file at `src/app/[route]/page.tsx`:
-```tsx
-export default function NewPage() {
-  return <div>New page content</div>;
-}
+```
+src/
+├── app/
+│   ├── layout.tsx              # Root layout (updated: "Naira AI Forex" title)
+│   ├── page.tsx                # Full trading dashboard (client component)
+│   ├── globals.css             # Tailwind CSS 4 imports
+│   ├── api/
+│   │   ├── pairs/route.ts      # Live NGN forex rates + pair metadata
+│   │   ├── balance/route.ts    # Account summary
+│   │   ├── trade/route.ts      # Open / close trades
+│   │   ├── trades/route.ts     # Trade history list
+│   │   ├── prices/route.ts     # Live prices for all pairs
+│   │   ├── seed/route.ts       # DB seed (init account, pairs, config)
+│   │   ├── bot/
+│   │   │   ├── start/route.ts  # Activate bot, run first cycle
+│   │   │   ├── stop/route.ts   # Deactivate bot
+│   │   │   ├── status/route.ts # Full bot + account status
+│   │   │   └── toggle/route.ts # Start/stop toggle
+│   └── ...
+├── db/
+│   ├── index.ts                # Lazy DB client (Proxy, no eager connection)
+│   ├── schema.ts               # 6 tables: accounts, tradingPairs, trades, botConfig, botStats, priceHistory
+│   ├── migrate.ts              # Migration runner
+│   └── migrations/
+│       └── 0000_outstanding_ultimates.sql
+├── lib/
+│   ├── trading.ts              # NGN pair base rates, price walker, getAllPairs()
+│   └── ai-bot.ts               # AI bot engine (runAIBotCycle, getAISummary)
 ```
 
-### To add components:
+## Database Tables
 
-Create `src/components/` directory and add components:
-```tsx
-// src/components/ui/Button.tsx
-export function Button({ children }: { children: React.ReactNode }) {
-  return <button className="px-4 py-2 bg-blue-600 text-white rounded">{children}</button>;
-}
-```
+| Table | Purpose |
+|-------|---------|
+| `accounts` | Trading account: balance (NGN), netProfit, trade counters |
+| `tradingPairs` | Available NGN forex pairs with pip sizes |
+| `trades` | Open and closed trade records |
+| `botConfig` | Stop-loss %, profit-target %, max positions, lot size |
+| `botStats` | Signals sent, wins/losses, cumulative PnL |
+| `priceHistory` | Historical price tick archive |
 
-### To add a database:
+## AI Bot Logic
 
-Follow `.kilocode/recipes/add-database.md`
+The bot runs `runAIBotCycle()` on each trigger:
+1. **Scan all NGN pairs** — compute a `trendScore` from the last 10 price ticks
+2. **Close losing trades** — any open trade whose P/L drops below `lossThreshold` (default −2%) gets closed as `CLOSED_LOSS`
+3. **Close winning trades** — any open trade whose P/L exceeds `profitTarget` (default +4%) gets closed as `CLOSED_PROFIT`
+4. **Open new trades** — for each pair where `change24h > +0.8%` → BUY, `change24h < −0.8%` → SELL (confidence scaled), up to `maxOpenPositions` concurrent positions
 
-### To add API routes:
+## UI Sections
 
-Create `src/app/api/[route]/route.ts`:
-```tsx
-import { NextResponse } from "next/server";
+| Section | Description |
+|---------|-------------|
+| Balance row | 4 stat cards: Balance ₦, Net P/L, Win Rate %, Total Trades |
+| Bot Control | Start/Stop toggle, force run, config display, stats counters |
+| Manual Trade | Select NGN pair, BUY/SELL, lot size, open button |
+| Live Rates | All 10 pairs with price, 24h %, high/low, trend badge |
+| Open Positions | Active trades with manual close button |
+| Trade History | Last 30 closed trades with P/L |
+| Bot Log | Real-time activity log |
 
-export async function GET() {
-  return NextResponse.json({ message: "Hello" });
-}
-```
+## Quick Start
 
-## Available Recipes
-
-| Recipe | File | Use Case |
-|--------|------|----------|
-| Add Database | `.kilocode/recipes/add-database.md` | Data persistence with Drizzle + SQLite |
-
-## Pending Improvements
-
-- [ ] Add more recipes (auth, email, etc.)
-- [ ] Add example components
-- [ ] Add testing setup recipe
+1. Set `DB_URL` and `DB_TOKEN` (sandbox provides these automatically)
+2. Visit the dashboard → click **"Initialize Trading Platform"** (calls `POST /api/seed`)
+3. Click **▶ Start Bot** to activate the AI engine
+4. ⚡ Click **Force Run AI Cycle** to sweep stop-loss / take-profit on all open trades
+5. Use the Manual Trade panel to open individual positions
 
 ## Session History
 
 | Date | Changes |
 |------|---------|
-| Initial | Template created with base setup |
+| 2026-05-18 | Full forex platform built: schema, lib, API routes, dashboard UI |

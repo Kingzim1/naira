@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js Template",
-  description: "A minimal Next.js starter template",
+  title: "Naira AI Forex",
+  description: "AI-powered forex trading platform with Naira currency pairs",
 };
 
 export default function RootLayout({
