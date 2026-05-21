@@ -1,13 +1,27 @@
-# Active Context: Naira AI Forex Platform
+# Active Context: Naira AI Forex Platform + Multi-Chain Wallet
 
 ## Current State
 
-**Status**: ✅ Fully implemented — lint + typecheck pass, production build succeeds.
+**Status**: ✅ Multi-chain wallet implemented — lint + typecheck pass, production build succeeds.
 
-The platform is a complete forex trading application built on Next.js 16 with an AI trading bot engine, Naira currency support, and live rate simulation.
+The platform includes:
+- Complete forex trading application built on Next.js 16 with AI trading bot engine
+- **NEW**: Multi-chain cryptocurrency wallet with seed phrase generation, key import/export, swap, send, receive, and Naira bank withdrawal
 
 ## Recently Completed
 
+- [x] Multi-chain wallet implementation:
+  - [x] 12-word seed phrase generation using BIP39
+  - [x] Private key import/export functionality
+  - [x] Multi-chain support (Ethereum, BSC, Polygon, Optimism, Arbitrum)
+  - [x] Token list for swap (ETH, USDT, USDC, DAI, WBTC, BNB, CAKE, MATIC, WETH)
+  - [x] Import wallet via mnemonic or private key
+  - [x] Export wallet keys (mnemonic + private key)
+  - [x] Send tokens to any address
+  - [x] Swap tokens between chains
+  - [x] Withdraw to Naira bank (NGN)
+  - [x] Persist wallet state with zustand
+  - [x] UI components (Dialog, Tabs)
 - [x] Next.js 16 + TypeScript + Tailwind CSS 4 setup
 - [x] Database schema with Drizzle ORM + remote SQLite
 - [x] 10 Naira forex trading pairs (NGN/USD, NGN/EUR, NGN/GBP, NGN/JPY, NGN/GNF, NGN/XOF, NGN_ZAR, USD/NGN, EUR/NGN, GBP/NGN)
@@ -26,6 +40,8 @@ The platform is a complete forex trading application built on Next.js 16 with an
 ```
 src/
 ├── app/
+│   ├── wallet/
+│   │   └── page.tsx            # Multi-chain wallet UI (client component)
 │   ├── layout.tsx              # Root layout (updated: "Naira AI Forex" title)
 │   ├── page.tsx                # Full trading dashboard (client component)
 │   ├── globals.css             # Tailwind CSS 4 imports
@@ -42,13 +58,13 @@ src/
 │   │   │   ├── status/route.ts # Full bot + account status
 │   │   │   └── toggle/route.ts # Start/stop toggle
 │   └── ...
-├── db/
-│   ├── index.ts                # Lazy DB client (Proxy, no eager connection)
-│   ├── schema.ts               # 6 tables: accounts, tradingPairs, trades, botConfig, botStats, priceHistory
-│   ├── migrate.ts              # Migration runner
-│   └── migrations/
-│       └── 0000_outstanding_ultimates.sql
+├── components/
+│   └── ui/
+│       ├── dialog.tsx          # Dialog component
+│       └── tabs.tsx            # Tabs component
 ├── lib/
+│   ├── utils.ts                # Utility functions (cn)
+│   ├── wallet-store.ts         # Wallet state management with zustand
 │   ├── trading.ts              # NGN pair base rates, price walker, getAllPairs()
 │   └── ai-bot.ts               # AI bot engine (runAIBotCycle, getAISummary)
 ```
@@ -92,8 +108,7 @@ The bot runs `runAIBotCycle()` on each trigger:
 4. ⚡ Click **Force Run AI Cycle** to sweep stop-loss / take-profit on all open trades
 5. Use the Manual Trade panel to open individual positions
 
-## Session History
-
 | Date | Changes |
 |------|---------|
+| 2026-05-21 | Added multi-chain cryptocurrency wallet with seed phrase generation, import/export keys, swap, send, receive, and NGN bank withdrawal |
 | 2026-05-18 | Full forex platform built: schema, lib, API routes, dashboard UI |
